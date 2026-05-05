@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>viaVuca · Тактический центр</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #e0eaf4 0%, #cfdef3 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(100, 120, 150, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0%   { transform: translateY(100vh) rotate(0deg);   opacity: 0; }
+            20%  { opacity: 0.5; }
+            80%  { opacity: 0.5; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        .welcome-card {
+            position: relative;
+            z-index: 10;
+            max-width: 780px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            padding: 2rem 1.8rem;
+            text-align: center;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: fadeUp 1s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            margin: 1rem auto;
+        }
+
+        @keyframes fadeUp {
+            0%   { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0);    }
+        }
+
+        .brand {
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            color: #5a6e7c;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            font-size: clamp(1.7rem, 8vw, 2.8rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e2b3c, #2a4a6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .sub {
+            color: #5a6e7c;
+            font-size: 1rem;
+            margin-bottom: 1.8rem;
+            border-bottom: 1px solid #dce5ef;
+            display: inline-block;
+            padding-bottom: 0.3rem;
+            font-weight: 500;
+        }
+
+        .action-btn {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            border: 2px solid #cbdbe2;
+            border-radius: 60px;
+            color: #2c3e4e;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            background: #e1ecf9;
+            transform: scale(0.98);
+            border-color: #8aa0b5;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-btn:active { transform: scale(0.96); }
+
+        .mode-btn {
+            padding: 0.9rem 1.8rem;
+            font-size: 1rem;
+            min-width: 180px;
+        }
+
+        .secondary-btn {
+            padding: 0.6rem 1.5rem;
+            font-size: 0.9rem;
+            min-width: 140px;
+        }
+
+        .organizer-btn {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.3rem 1.2rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid #cbdbe2;
+            border-radius: 60px;
+            color: #5a6e7c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+
+        .organizer-btn:hover {
+            background: #e2ecf9;
+            border-color: #8aa0b5;
+            color: #2c5f8a;
+            transform: scale(1.02);
+        }
+
+        .buttons-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .row-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #7d8f9b;
+            margin-top: 1rem;
+            margin-bottom: 0.8rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        @media (max-width: 600px) {
+            .welcome-card { padding: 1.5rem; width: 95%; }
+            .mode-btn      { padding: 0.7rem 1.2rem; font-size: 0.9rem; min-width: 140px; }
+            .secondary-btn { padding: 0.5rem 1rem;   font-size: 0.8rem; min-width: 120px; }
+            .organizer-btn { padding: 0.25rem 1rem;  font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+<script>
+    (function createParticles() {
+        const count = 70;
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            const size = Math.random() * 7 + 2;
+            p.style.width  = size + 'px';
+            p.style.height = size + 'px';
+            p.style.left   = Math.random() * 100 + '%';
+            p.style.animationDuration = Math.random() * 10 + 6 + 's';
+            p.style.animationDelay    = Math.random() * -25 + 's';
+            p.style.opacity = Math.random() * 0.4 + 0.1;
+            document.body.appendChild(p);
+        }
+    })();
+</script>
+
+<div class="welcome-card">
+    <div class="brand">издательство viaVuca</div>
+    <h1>Добро пожаловать в<br>тренажёр абстрактных игр</h1>
+    <div class="sub">развивай тактическое мышление</div>
+
+    <div class="buttons-panel">
+        <div class="row-buttons">
+            <button class="action-btn mode-btn" id="trainingModeBtn">🧠 Режим тренировки</button>
+            <button class="action-btn mode-btn" id="testModeBtn">📋 Режим тестирования</button>
+        </div>
+        <div class="row-buttons">
+            <button class="action-btn secondary-btn" id="arRulesBtn">🕶️ AR‑правила</button>
+            <button class="action-btn secondary-btn" id="tournamentsBtn">🏆 Турниры</button>
+        </div>
+    </div>
+
+    <button class="organizer-btn" id="organizerBtn">🔐 Я организатор турнира</button>
+</div>
+
+<div class="footer-note">viaVuca · Тактический центр | Абстрактные игры нового поколения</div>
+
+<script>
+    document.getElementById('trainingModeBtn').addEventListener('click', () => {
+        window.location.href = 'index.html?mode=train';
+    });
+    document.getElementById('testModeBtn').addEventListener('click', () => {
+        window.location.href = 'index.html?mode=test';
+    });
+    document.getElementById('arRulesBtn').addEventListener('click', () => {
+        alert('Переход в раздел AR-правил (3D-модели игр) – в разработке');
+    });
+    document.getElementById('tournamentsBtn').addEventListener('click', () => {
+        alert('Турниры и олимпиады – в разработке');
+    });
+    document.getElementById('organizerBtn').addEventListener('click', () => {
+        // Переход на страницу организатора (выбор игры для турнира)
+        window.location.href = 'organizer.html';
+    });
+</script>
+</body>
+</html>

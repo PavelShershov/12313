@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Авторизация · viaVuca</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #e0eaf4 0%, #cfdef3 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .auth-card {
+            max-width: 450px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25);
+            padding: 2rem;
+            text-align: center;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #1e2b3c, #2a4a6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .sub {
+            color: #5a6e7c;
+            margin-bottom: 1.5rem;
+        }
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border: 2px solid #cbdbe2;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            background: white;
+        }
+        button {
+            width: 100%;
+            background: #2c7a47;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #1f5f36;
+            transform: scale(0.98);
+        }
+        .error {
+            color: #c94a4a;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+        }
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #2c7a47;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <!-- Подключаем общие облачные функции (cloud.js) -->
+    <script src="js/cloud.js"></script>
+</head>
+<body>
+<div class="auth-card">
+    <h1>viaVuca</h1>
+    <div class="sub">Введите ваши данные для прохождения теста</div>
+    <input type="text" id="studentName" placeholder="Имя и Фамилия" autocomplete="name">
+    <input type="email" id="studentEmail" placeholder="Email (для отправки результатов)" autocomplete="email">
+    <button id="startTestBtn">Начать тест</button>
+    <div id="errorMsg" class="error"></div>
+</div>
+
+<script>
+    // Получаем testId из URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const testId = urlParams.get('testId');
+    if (!testId) {
+        document.getElementById('errorMsg').innerText = 'Неверная ссылка. Обратитесь к организатору.';
+        document.getElementById('startTestBtn').disabled = true;
+    }
+
+    // При загрузке проверяем, доступен ли тест (через loadTestConfig из cloud.js)
+    window.addEventListener('load', async () => {
+        if (testId) {
+            try {
+                await loadTestConfig(testId);
+            } catch (e) {
+                document.getElementById('errorMsg').innerText = 'Тест не найден или недоступен. Обратитесь к организатору.';
+                document.getElementById('startTestBtn').disabled = true;
+                console.error(e);
+            }
+        }
+    });
+
+    document.getElementById('startTestBtn').addEventListener('click', async () => {
+        const name = document.getElementById('studentName').value.trim();
+        const email = document.getElementById('studentEmail').value.trim();
+        
+        if (!name || !email) {
+            document.getElementById('errorMsg').innerText = 'Заполните все поля';
+            return;
+        }
+        
+        const btn = document.getElementById('startTestBtn');
+        const originalText = btn.innerText;
+        btn.innerHTML = '<span class="loader"></span> Загрузка...';
+        btn.disabled = true;
+        
+        try {
+            // Генерируем уникальный ID ученика
+            const studentId = 'student_' + Math.random().toString(36).substr(2, 8);
+            
+            // Регистрируем ученика через функцию registerStudent из cloud.js
+            await registerStudent(testId, studentId, name, email);
+            
+            // Сохраняем данные в sessionStorage (на случай обновления страницы)
+            sessionStorage.setItem('testId', testId);
+            sessionStorage.setItem('studentId', studentId);
+            sessionStorage.setItem('studentName', name);
+            
+            // Переходим к тесту
+            window.location.href = `test.html?testId=${testId}&studentId=${studentId}`;
+            
+        } catch(error) {
+            document.getElementById('errorMsg').innerText = error.message || 'Ошибка регистрации. Попробуйте ещё раз.';
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            console.error(error);
+        }
+    });
+</script>
+</body>
+</html>
